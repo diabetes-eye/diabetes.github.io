@@ -201,6 +201,7 @@ h3 {
   background: var(--surface-2);
   text-decoration: none;
 }
+.nav-cta { display: none; }
 .nav-cta a {
   color: var(--teal) !important;
 }
@@ -374,6 +375,8 @@ h3 {
   .menu-btn {
     display: inline-flex;
   }
+  .nav-cta { display: list-item; }
+  .actions { margin-inline-start: auto; }
   .actions .btn-sm {
     display: none;
   }

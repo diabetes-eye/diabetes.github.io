@@ -31,6 +31,7 @@
 .promiseStrip svg { color: #1a6b72; }
 
 .explorer { min-width: 0; scroll-margin-top: 24px; }
+.explorer [hidden] { display: none !important; }
 .viewer { background: #0e2430; border: 1px solid #294749; border-radius: 17px; box-shadow: 0 24px 55px -25px #0e243055; color: #e3eeea; overflow: hidden; }
 .viewerHeader { padding: 19px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #ffffff0f; gap: 10px; }
 .viewerHeader > div { display: flex; gap: 10px; align-items: center; }
@@ -187,4 +188,46 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .home *, .home *::before, .home *::after { transition: none !important; }
+}
+
+/* The demo page puts the image and active review side by side. */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(16px, 3vw, 28px);
+}
+.workspace .viewer { background: #102731; }
+.workspace .viewerHeader { padding: 11px 15px; }
+.workspace .viewerHeader strong { font-size: .92rem; font-weight: 650; }
+.workspace .sampleBadge { font-size: .7rem; }
+.workspace .viewerToolbar { padding: 10px 15px 0; }
+.workspace .viewerToolbar button { min-height: 36px; padding: 5px 10px; font-size: .78rem; cursor: pointer; }
+.workspace .fundusStage {
+  width: min(calc(100% - 24px), clamp(18rem, calc(100svh - 22rem), 32rem));
+  margin: 10px auto 0;
+  background: #050709;
+}
+.workspace .fundusStage > img { object-fit: contain; }
+.workspace .viewerFooter { padding: 10px 15px; gap: 5px 12px; flex-wrap: wrap; font-size: .72rem; }
+.workspace .viewerFooter i { flex: none; }
+.workspace .findingSelector { margin: 0 0 12px; gap: 7px; }
+.workspace .findingSelector button { min-height: 36px; font-size: .76rem; cursor: pointer; }
+.workspace .findingDetail { margin: 0; padding: clamp(16px, 2vw, 23px); min-height: 0; background: #fbfcfd; }
+.workspace .detailTitle div > span { font-size: .76rem; }
+.workspace .detailTitle h3 { font-size: 1.21rem; }
+.workspace .findingDescription { font-size: .88rem; }
+.workspace .reviewSteps { gap: 12px; }
+.workspace .reviewSteps span { font-size: .66rem; }
+.workspace .reviewSteps p { font-size: .82rem; }
+.workspace .illustrationNote { font-size: .76rem; text-align: start; }
+
+@media (max-width: 860px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .workspace .viewerHeader { padding: 9px 10px; }
+  .workspace .viewerToolbar { padding-inline: 10px; }
+  .workspace .viewerToolbar button { min-height: 40px; padding-inline: 8px; }
+  .workspace .viewerFooter { padding-inline: 10px; }
 }

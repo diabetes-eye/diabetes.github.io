@@ -7,8 +7,9 @@ import { fundusFindings } from './fundus-findings';
 
 interface Props {
   lang: Lang;
+  workspace?: boolean;
 }
-const { lang } = Astro.props;
+const { lang, workspace = false } = Astro.props;
 const f = t(lang).findings;
 const demo = t(lang).demo;
 const language = lang === 'fa' ? 1 : 0;
@@ -20,7 +21,7 @@ const uid = `fe-${Math.random().toString(36).slice(2, 9)}`;
 ---
 
 <div
-  class={styles.explorer}
+  class:list={[styles.explorer, workspace && styles.workspace]}
   data-fundus-explorer
   id={uid}
   data-healthy-src={healthySrc}
@@ -51,15 +52,15 @@ const uid = `fe-${Math.random().toString(36).slice(2, 9)}`;
       <div>
         <span class={styles.viewerIcon}><Icon name="eye" size={16} /></span>
         <div>
-          <strong>{label('The finding-by-finding view', 'نمای یافته‌به‌یافته')}</strong>
-          <span>SYNTHETIC FUNDUS · RESEARCH</span>
+          <strong>{workspace ? label('Synthetic fundus viewer', 'نمایش فوندوس ساختگی') : label('The finding-by-finding view', 'نمای یافته‌به‌یافته')}</strong>
+          {!workspace && <span>{label('SYNTHETIC FUNDUS · RESEARCH', 'فوندوس ساختگی · پژوهش')}</span>}
         </div>
       </div>
       <span class={styles.sampleBadge} data-badge>{demo.healthy}</span>
     </div>
     <div class={styles.viewerToolbar}>
-      <span>SAMPLE SELECTOR</span>
-      <div>
+      {!workspace && <span>{label('SAMPLE SELECTOR', 'انتخاب نمونه')}</span>}
+      <div role="group" aria-label={label('Fundus sample controls', 'کنترل‌های نمونه فوندوس')}>
         <button type="button" data-sample="healthy" aria-pressed="true">{demo.healthy}</button>
         <button type="button" data-sample="referable" aria-pressed="false">{demo.referable}</button>
         <button type="button" data-toggle-findings aria-pressed="true">{demo.hideFindings}</button>
@@ -113,36 +114,38 @@ const uid = `fe-${Math.random().toString(36).slice(2, 9)}`;
     </div>
   </div>
 
-  <div class={styles.findingSelector} role="group" aria-label={label('Example findings', 'یافته‌های نمونه')} data-selector hidden>
-    {fundusFindings.map((item, index) => (
-      <button type="button" data-finding data-index={index} aria-pressed={index === 0 ? 'true' : 'false'} style={`--chip-color:${item.color}`}>
-        <span>{String(index + 1).padStart(2, '0')}</span>
-        {item.label[language]}
-      </button>
-    ))}
-  </div>
+  <div>
+    <div class={styles.findingSelector} role="group" aria-label={label('Example findings', 'یافته‌های نمونه')} data-selector hidden>
+      {fundusFindings.map((item, index) => (
+        <button type="button" data-finding data-index={index} aria-pressed={index === 0 ? 'true' : 'false'} style={`--chip-color:${item.color}`}>
+          <span>{String(index + 1).padStart(2, '0')}</span>
+          {item.label[language]}
+        </button>
+      ))}
+    </div>
 
-  <div class={styles.findingDetail} data-detail-panel>
-    <div class={styles.detailTitle}>
-      <span class={styles.chip} data-chip>OK</span>
-      <div>
-        <span data-status-label>{f.qualityOk}</span>
-        <h3 data-title>{f.healthyTitle}</h3>
+    <div class={styles.findingDetail} data-detail-panel aria-live={workspace ? "polite" : undefined}>
+      <div class={styles.detailTitle}>
+        <span class={styles.chip} data-chip>OK</span>
+        <div>
+          <span data-status-label>{f.qualityOk}</span>
+          <h3 data-title>{f.healthyTitle}</h3>
+        </div>
+      </div>
+      <p class={styles.findingDescription} data-body>{f.healthyBody}</p>
+      <div class={styles.reviewSteps}>
+        <div>
+          <span>{label('FINDING', 'یافته')}</span>
+          <p data-finding-label>{f.disc}</p>
+        </div>
+        <div>
+          <span>{label('NEXT STEP', 'مرحله بعد')}</span>
+          <p data-next>{f.nextHealthy}</p>
+        </div>
       </div>
     </div>
-    <p class={styles.findingDescription} data-body>{f.healthyBody}</p>
-    <div class={styles.reviewSteps}>
-      <div>
-        <span>FINDING</span>
-        <p data-finding-label>{f.disc}</p>
-      </div>
-      <div>
-        <span>NEXT STEP</span>
-        <p data-next>{f.nextHealthy}</p>
-      </div>
-    </div>
+    <p class={styles.illustrationNote}>{demo.privacy}</p>
   </div>
-  <p class={styles.illustrationNote}>{demo.privacy}</p>
 </div>
 
 <script>

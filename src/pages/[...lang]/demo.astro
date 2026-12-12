@@ -2,64 +2,45 @@
 import Base from '../../layouts/Base.astro';
 import ImageQualityDemo from '../../components/home/ImageQualityDemo.astro';
 import FundusExplorer from '../../components/home/FundusExplorer.astro';
-import { t, lp, langPaths, type Lang } from '../../lib/i18n';
+import { t, langPaths, type Lang } from '../../lib/i18n';
 
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
 const x = t(lang).demo;
+const qualityLink = lang === 'fa' ? 'دموی بررسی کیفیت تصویر' : 'Image-quality walkthrough';
 ---
 
 <Base lang={lang} title={x.title} description={x.subtitle} active="demo">
-  <section class="demo-page">
-    <div class="wrap demo-heading">
-      <div class="crumb">
-        <a href={lp(lang, '/')}>EyeMind</a><span>/</span><span>{x.crumb}</span>
-      </div>
-      <div class="heading-row">
-        <div>
-          <h1>{x.heading}</h1>
-          <p>{x.lead}</p>
-        </div>
-        <span class="research-badge">{x.badge}</span>
-      </div>
-      <ol class="workflow">
-        {x.steps.map((step, i) => (
-          <li><b>0{i + 1}</b>{step}</li>
-        ))}
-      </ol>
-    </div>
-    <div class="wrap demo-grid">
+  <section class="demo-page wrap" aria-labelledby="demo-heading">
+    <div class="demo-heading">
       <div>
-        <h2>{x.samplesTitle}</h2>
-        <p class="muted">{x.emptyText}</p>
-        <p><a href="#image-quality">{lang === 'fa' ? 'آزمایش بررسی کیفیت تصویر' : 'Try the image-quality walkthrough'}</a></p>
-        <p class="muted small">{x.privacy}</p>
-        <p class="muted small">{t(lang).disclaimer}</p>
+        <h1 id="demo-heading">{x.heading}</h1>
+        <p>{x.lead}</p>
       </div>
-      <FundusExplorer lang={lang} />
+      <a class="btn btn-sm quality-link" href="#image-quality">
+        {qualityLink}<span aria-hidden="true">↓</span>
+      </a>
     </div>
-    <div class="wrap quality-wrap">
+
+    <FundusExplorer lang={lang} workspace />
+
+    <div class="quality-wrap">
       <ImageQualityDemo lang={lang} />
     </div>
   </section>
 </Base>
 
 <style>
-  .demo-page { padding-bottom: 64px; }
+  .demo-page { padding-block: clamp(20px, 3vw, 36px) 64px; }
+  .demo-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px 24px; margin-block-end: 20px; }
+  .demo-heading h1 { font-size: clamp(1.7rem, 3.3vw, 2.45rem); }
+  .demo-heading p { max-width: 62ch; margin: 8px 0 0; color: var(--ink-2); font-size: .95rem; }
+  .quality-link { flex: 0 0 auto; border: 1px solid var(--rule); white-space: normal; }
   .quality-wrap { margin-block-start: 40px; }
-  .demo-heading { padding-top: 40px; padding-bottom: 24px; }
-  .crumb { display: flex; gap: 8px; align-items: center; color: var(--ink-3); font-size: 0.85rem; margin-bottom: 18px; }
-  .heading-row { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; }
-  .heading-row h1 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); max-width: 16ch; }
-  .heading-row p { color: var(--ink-2); margin-top: 12px; max-width: 54ch; }
-  .research-badge { flex-shrink: 0; border: 1px solid var(--rule); background: var(--teal-50); color: var(--teal-600); border-radius: 999px; padding: 6px 12px; font-size: 0.8rem; font-weight: 650; }
-  .workflow { display: flex; flex-wrap: wrap; gap: 12px; list-style: none; margin: 28px 0 0; padding: 0; }
-  .workflow li { display: flex; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--rule); border-radius: 999px; padding: 8px 14px; font-size: 0.85rem; color: var(--ink-2); }
-  .workflow b { font: 11px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--teal); }
-  .demo-grid { display: grid; grid-template-columns: 0.75fr 1.25fr; gap: 36px; align-items: start; margin-top: 12px; }
-  .demo-grid h2 { font-size: 1.25rem; margin-bottom: 10px; }
-  @media (max-width: 900px) {
-    .demo-grid, .heading-row { grid-template-columns: 1fr; flex-direction: column; }
-    .demo-grid { display: grid; grid-template-columns: 1fr; }
+  .quality-wrap :global(#image-quality) { scroll-margin-block-start: 82px; }
+
+  @media (max-width: 760px) {
+    .demo-heading { flex-wrap: wrap; margin-block-end: 16px; }
+    .quality-link { font-size: .81rem; }
   }
 </style>
