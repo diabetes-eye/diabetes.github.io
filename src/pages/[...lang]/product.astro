@@ -1,0 +1,64 @@
+---
+import Page from '../../layouts/Page.astro';
+import { t, langPaths, type Lang } from '../../lib/i18n';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const p = t(lang).product;
+const status = t(lang).status;
+---
+
+<Page lang={lang} title={p.title} subtitle={p.subtitle} active="product">
+  <section class="section">
+    <div class="wrap">
+      <h2 class="h">{p.modalitiesTitle}</h2>
+      <div class="grid4">
+        {p.modalities.map((m) => (
+          <article class="card">
+            <span class={`status-chip ${m.status}`}>{status[m.status as keyof typeof status]}</span>
+            <h3>{m.name}</h3>
+            <p class="muted">{m.text}</p>
+          </article>
+        ))}
+      </div>
+
+      <h2 class="h">{p.stagesTitle}</h2>
+      <div class="stages">
+        {p.stages.map((s, i) => (
+          <article class="card stage">
+            <div class="stage-top">
+              <span class="num">0{i + 1}</span>
+              <span class={`status-chip ${s.status}`}>{status[s.status as keyof typeof status]}</span>
+            </div>
+            <h3>{s.title}</h3>
+            <p class="muted">{s.text}</p>
+          </article>
+        ))}
+      </div>
+
+      <h2 class="h">{p.outputTitle}</h2>
+      <ul class="outputs">
+        {p.outputs.map((o) => <li>{o}</li>)}
+      </ul>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .h { font-size: 1.4rem; margin: 8px 0 18px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 48px; }
+  .grid4 h3, .stage h3 { margin-top: 12px; font-size: 1.05rem; }
+  .grid4 p, .stage p { margin-top: 8px; font-size: 0.92rem; }
+  .stages { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 48px; }
+  .stage-top { display: flex; justify-content: space-between; align-items: center; }
+  .num { font: 12px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--ink-3); }
+  .outputs { columns: 2; gap: 24px; margin: 0; padding-inline-start: 1.2rem; color: var(--ink-2); }
+  .outputs li { margin-bottom: 10px; }
+  @media (max-width: 960px) {
+    .grid4, .stages, .outputs { grid-template-columns: 1fr; columns: 1; }
+    .grid4 { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 600px) {
+    .grid4 { grid-template-columns: 1fr; }
+  }
+</style>

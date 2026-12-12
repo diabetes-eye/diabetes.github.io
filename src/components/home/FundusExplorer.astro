@@ -1,0 +1,191 @@
+---
+import Icon from './HomeIcon.astro';
+import styles from './home.module.css';
+import { asset, type Lang } from '../../lib/i18n';
+import { t } from '../../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const f = t(lang).findings;
+const demo = t(lang).demo;
+const healthySrc = asset('/brand/fundus-healthy.jpg');
+const referSrc = asset('/brand/fundus-referable.jpg');
+---
+
+<div
+  class={styles.explorer}
+  id="fundus-explorer"
+  data-healthy-src={healthySrc}
+  data-refer-src={referSrc}
+  data-copy={JSON.stringify({
+    healthyTitle: f.healthyTitle,
+    healthyBody: f.healthyBody,
+    referTitle: f.referTitle,
+    referBody: f.referBody,
+    qualityOk: f.qualityOk,
+    qualityWarn: f.qualityWarn,
+    nextHealthy: f.nextHealthy,
+    nextRefer: f.nextRefer,
+    healthy: demo.healthy,
+    referable: demo.referable,
+    showFindings: demo.showFindings,
+    hideFindings: demo.hideFindings,
+    microaneurysm: f.microaneurysm,
+    exudate: f.exudate,
+    disc: f.disc,
+    macula: f.macula,
+    disclaimer: demo.disclaimerNote,
+  })}
+>
+  <div class={styles.viewer}>
+    <div class={styles.viewerHeader}>
+      <div>
+        <span class={styles.viewerIcon}><Icon name="eye" size={16} /></span>
+        <div>
+          <strong>EyeMind review</strong>
+          <span>SYNTHETIC FUNDUS · RESEARCH</span>
+        </div>
+      </div>
+      <span class={styles.sampleBadge} data-badge>{demo.healthy}</span>
+    </div>
+    <div class={styles.viewerToolbar}>
+      <span>SAMPLE SELECTOR</span>
+      <div>
+        <button type="button" data-sample="healthy" aria-pressed="true">{demo.healthy}</button>
+        <button type="button" data-sample="referable" aria-pressed="false">{demo.referable}</button>
+        <button type="button" data-toggle-findings aria-pressed="true">{demo.hideFindings}</button>
+      </div>
+    </div>
+    <div class={styles.fundusStage}>
+      <img data-fundus src={healthySrc} width="1024" height="1024" alt="" />
+      <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="scanGrad" x1="0" x2="1">
+            <stop offset="0" stop-color="#7ac5ac" stop-opacity="0" />
+            <stop offset="0.5" stop-color="#7ac5ac" stop-opacity="0.35" />
+            <stop offset="1" stop-color="#7ac5ac" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <rect class={styles.scanSweep} x="0" y="0" width="8" height="100" fill="url(#scanGrad)" />
+        <g data-findings-layer hidden>
+          <!-- positions tuned for the referable synthetic image (disc left, macula right-center) -->
+          <g class={styles.findingDot} data-kind="disc" data-id="disc" transform="translate(28 48)">
+            <circle r="2.2" /><circle r="4.2" />
+          </g>
+          <g class={styles.findingDot} data-kind="macula" data-id="macula" transform="translate(62 50)">
+            <circle r="2.2" /><circle r="4.2" />
+          </g>
+          <g class={styles.findingDot} data-kind="hemorrhage" data-id="h1" transform="translate(48 38)">
+            <circle r="1.4" /><circle r="3" />
+          </g>
+          <g class={styles.findingDot} data-kind="hemorrhage" data-id="h2" transform="translate(55 58)">
+            <circle r="1.4" /><circle r="3" />
+          </g>
+          <g class={styles.findingDot} data-kind="hemorrhage" data-id="h3" transform="translate(40 62)">
+            <circle r="1.4" /><circle r="3" />
+          </g>
+          <g class={styles.findingDot} data-kind="exudate" data-id="e1" transform="translate(68 46)">
+            <circle r="1.6" /><circle r="3.2" />
+          </g>
+          <g class={styles.findingDot} data-kind="exudate" data-id="e2" transform="translate(72 54)">
+            <circle r="1.6" /><circle r="3.2" />
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class={styles.viewerFooter}>
+      <span><i></i><span data-quality>{f.qualityOk}</span></span>
+      <span>{demo.disclaimerNote}</span>
+    </div>
+  </div>
+
+  <div class={styles.findingDetail}>
+    <div class={styles.detailTitle}>
+      <span class={styles.chip} data-chip>OK</span>
+      <div>
+        <span data-status-label>{f.qualityOk}</span>
+        <h3 data-title>{f.healthyTitle}</h3>
+      </div>
+    </div>
+    <p class={styles.findingDescription} data-body>{f.healthyBody}</p>
+    <div class={styles.reviewSteps}>
+      <div>
+        <span>FINDING</span>
+        <p data-finding-label>{f.disc}</p>
+      </div>
+      <div>
+        <span>NEXT STEP</span>
+        <p data-next>{f.nextHealthy}</p>
+      </div>
+    </div>
+  </div>
+  <p class={styles.illustrationNote}>{demo.privacy}</p>
+</div>
+
+<script>
+  const root = document.getElementById('fundus-explorer');
+  if (root) {
+    const copy = JSON.parse(root.dataset.copy || '{}');
+    const img = root.querySelector('[data-fundus]');
+    const layer = root.querySelector('[data-findings-layer]');
+    const badge = root.querySelector('[data-badge]');
+    const quality = root.querySelector('[data-quality]');
+    const chip = root.querySelector('[data-chip]');
+    const statusLabel = root.querySelector('[data-status-label]');
+    const title = root.querySelector('[data-title]');
+    const body = root.querySelector('[data-body]');
+    const next = root.querySelector('[data-next]');
+    const findingLabel = root.querySelector('[data-finding-label]');
+    const sampleBtns = root.querySelectorAll('[data-sample]');
+    const toggleBtn = root.querySelector('[data-toggle-findings]');
+
+    let sample = 'healthy';
+    let showFindings = true;
+
+    const apply = () => {
+      const refer = sample === 'referable';
+      img?.setAttribute('src', refer ? root.dataset.referSrc || '' : root.dataset.healthySrc || '');
+      if (badge) badge.textContent = refer ? copy.referable : copy.healthy;
+      if (quality) quality.textContent = refer ? copy.qualityWarn : copy.qualityOk;
+      if (chip) chip.textContent = refer ? 'REF' : 'OK';
+      if (statusLabel) statusLabel.textContent = refer ? copy.qualityWarn : copy.qualityOk;
+      if (title) title.textContent = refer ? copy.referTitle : copy.healthyTitle;
+      if (body) body.textContent = refer ? copy.referBody : copy.healthyBody;
+      if (next) next.textContent = refer ? copy.nextRefer : copy.nextHealthy;
+      if (findingLabel) findingLabel.textContent = refer ? copy.microaneurysm : copy.disc;
+      layer?.toggleAttribute('hidden', !(refer && showFindings));
+      sampleBtns.forEach((btn) => {
+        btn.setAttribute('aria-pressed', btn.getAttribute('data-sample') === sample ? 'true' : 'false');
+      });
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-pressed', showFindings ? 'true' : 'false');
+        toggleBtn.textContent = showFindings ? copy.hideFindings : copy.showFindings;
+        toggleBtn.toggleAttribute('hidden', !refer);
+      }
+    };
+
+    sampleBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sample = btn.getAttribute('data-sample') || 'healthy';
+        apply();
+      });
+    });
+    toggleBtn?.addEventListener('click', () => {
+      showFindings = !showFindings;
+      apply();
+    });
+    root.querySelectorAll('.findingDot, [class*="findingDot"]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const kind = el.getAttribute('data-kind');
+        if (!findingLabel) return;
+        if (kind === 'exudate') findingLabel.textContent = copy.exudate;
+        else if (kind === 'disc') findingLabel.textContent = copy.disc;
+        else if (kind === 'macula') findingLabel.textContent = copy.macula;
+        else findingLabel.textContent = copy.microaneurysm;
+      });
+    });
+    apply();
+  }
+</script>

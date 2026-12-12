@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { lp } from '../lib/i18n';
+---
+
+<Base lang="en" title="Not found" alternate={lp('fa', '/')}>
+  <section class="section">
+    <div class="wrap">
+      <h1>Page not found</h1>
+      <p class="muted">That URL is not part of the EyeMind site.</p>
+      <p><a href={lp('en', '/')}>Back to home</a> · <a href={lp('fa', '/')}>صفحه فارسی</a></p>
+    </div>
+  </section>
+</Base>

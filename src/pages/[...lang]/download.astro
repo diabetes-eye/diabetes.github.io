@@ -1,0 +1,28 @@
+---
+import Page from '../../layouts/Page.astro';
+import { site } from '../../data/site';
+import { t, langPaths, type Lang } from '../../lib/i18n';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const d = t(lang).download;
+---
+
+<Page lang={lang} title={d.title} subtitle={d.subtitle} active="download">
+  <section class="section">
+    <div class="wrap panel">
+      <ul>
+        {d.points.map((p) => <li>{p}</li>)}
+      </ul>
+      <a class="btn btn-primary" href={site.androidRelease} rel="noopener">{d.cta}</a>
+      <p class="muted small">{t(lang).disclaimer}</p>
+    </div>
+  </section>
+</Page>
+
+<style>
+  .panel { max-width: 720px; }
+  .panel ul { margin: 0 0 24px; padding-inline-start: 1.2rem; color: var(--ink-2); }
+  .panel li { margin-bottom: 10px; }
+  .panel .btn { margin-bottom: 18px; }
+</style>

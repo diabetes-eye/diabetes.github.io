@@ -1,0 +1,186 @@
+{
+  "_source": "DR Screening evaluation: docs/prediction/04_RESULTS.md §4.1d (grader v1.3) and §4.1e (quality). Update this file when new results are measured; every number on the site comes from here.",
+  "measuredOn": "2026-10-01",
+  "highlights": [
+    {
+      "group": "external",
+      "row": "messidor2-auroc",
+      "label": {
+        "en": "Messidor-2 referable AUROC",
+        "fa": "AUROC ارجاع‌پذیر روی Messidor-2"
+      }
+    },
+    {
+      "group": "internal",
+      "row": "spec-at-sens90",
+      "label": {
+        "en": "Specificity at sensitivity ≥ 0.90 (internal)",
+        "fa": "ویژگی در حساسیت ≥ ۰٫۹۰ (درون‌دامنه)"
+      }
+    },
+    {
+      "group": "internal",
+      "row": "auto-clear",
+      "label": {
+        "en": "Patients auto-clearable at ≥ 0.95 sensitivity",
+        "fa": "بیماران قابل رد خودکار در حساسیت ≥ ۰٫۹۵"
+      }
+    },
+    {
+      "group": "external",
+      "row": "idrid-sens",
+      "label": {
+        "en": "IDRiD sensitivity (external)",
+        "fa": "حساسیت IDRiD (خارجی)"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "id": "internal",
+      "title": {
+        "en": "Referable DR grader (internal validation)",
+        "fa": "درجه‌بند ارجاع‌پذیر (اعتبارسنجی داخلی)"
+      },
+      "model": "ConvNeXt-Base @512, grader v1.3",
+      "data": {
+        "en": "EyePACS + APTOS + DDR, patient-disjoint validation (4,451 patients)",
+        "fa": "EyePACS + APTOS + DDR، اعتبارسنجی بدون هم‌پوشانی بیمار (۴٬۴۵۱ بیمار)"
+      },
+      "rows": [
+        {
+          "id": "auroc",
+          "label": { "en": "Referable AUROC", "fa": "AUROC ارجاع‌پذیر" },
+          "value": 0.96,
+          "kind": "score"
+        },
+        {
+          "id": "spec-at-sens90",
+          "label": {
+            "en": "Specificity at sensitivity ≥ 0.90",
+            "fa": "ویژگی در حساسیت ≥ ۰٫۹۰"
+          },
+          "value": 0.893,
+          "kind": "score"
+        },
+        {
+          "id": "sens",
+          "label": { "en": "Sensitivity at operating point", "fa": "حساسیت در نقطه کار" },
+          "value": 0.9,
+          "kind": "score"
+        },
+        {
+          "id": "auto-clear",
+          "label": {
+            "en": "Auto-clearable at ≥ 0.95 sensitivity",
+            "fa": "قابل رد خودکار در حساسیت ≥ ۰٫۹۵"
+          },
+          "value": 51.9,
+          "kind": "percent"
+        },
+        {
+          "id": "ece",
+          "label": { "en": "Calibration error (ECE) after temperature scaling", "fa": "خطای کالیبراسیون (ECE) پس از مقیاس دما" },
+          "value": 0.011,
+          "kind": "score",
+          "lowerIsBetter": true
+        }
+      ]
+    },
+    {
+      "id": "external",
+      "title": {
+        "en": "External validation (locked sets, grader v1.3)",
+        "fa": "اعتبارسنجی خارجی (مجموعه‌های قفل‌شده، درجه‌بند v1.3)"
+      },
+      "model": "Same grader v1.3, never used for training or selection",
+      "data": {
+        "en": "IDRiD (Kowa) and Messidor-2 (Topcon), single unlock",
+        "fa": "IDRiD (Kowa) و Messidor-2 (Topcon)، یک‌بار باز شدن"
+      },
+      "rows": [
+        {
+          "id": "messidor2-auroc",
+          "label": { "en": "Messidor-2 AUROC", "fa": "AUROC روی Messidor-2" },
+          "value": 0.969,
+          "n": 1744,
+          "kind": "score"
+        },
+        {
+          "id": "messidor2-sens",
+          "label": { "en": "Messidor-2 sensitivity", "fa": "حساسیت Messidor-2" },
+          "value": 0.952,
+          "n": 1744,
+          "kind": "score"
+        },
+        {
+          "id": "messidor2-spec",
+          "label": { "en": "Messidor-2 specificity", "fa": "ویژگی Messidor-2" },
+          "value": 0.814,
+          "n": 1744,
+          "kind": "score"
+        },
+        {
+          "id": "idrid-auroc",
+          "label": { "en": "IDRiD AUROC", "fa": "AUROC روی IDRiD" },
+          "value": 0.975,
+          "n": 510,
+          "kind": "score"
+        },
+        {
+          "id": "idrid-sens",
+          "label": { "en": "IDRiD sensitivity", "fa": "حساسیت IDRiD" },
+          "value": 0.981,
+          "n": 510,
+          "kind": "score"
+        },
+        {
+          "id": "idrid-spec",
+          "label": { "en": "IDRiD specificity", "fa": "ویژگی IDRiD" },
+          "value": 0.658,
+          "n": 510,
+          "kind": "score",
+          "weak": true
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "title": {
+        "en": "Image quality gate (v1.1)",
+        "fa": "دروازه کیفیت تصویر (v1.1)"
+      },
+      "model": "ConvNeXt-Base @384, selected on balanced accuracy",
+      "data": {
+        "en": "EyeQ + DDR quality labels, patient-disjoint validation (4,139 images)",
+        "fa": "برچسب‌های کیفیت EyeQ + DDR، اعتبارسنجی بدون هم‌پوشانی بیمار (۴٬۱۳۹ تصویر)"
+      },
+      "rows": [
+        {
+          "id": "balanced",
+          "label": { "en": "Balanced accuracy", "fa": "دقت متوازن" },
+          "value": 0.823,
+          "kind": "score"
+        },
+        {
+          "id": "gradable-recall",
+          "label": { "en": "Gradable recall", "fa": "یادآوری قابل‌درجه‌بندی" },
+          "value": 0.9,
+          "kind": "score"
+        },
+        {
+          "id": "conditional-recall",
+          "label": { "en": "Conditionally gradable recall", "fa": "یادآوری مشروط" },
+          "value": 0.71,
+          "kind": "score"
+        },
+        {
+          "id": "ungradable-recall",
+          "label": { "en": "Ungradable recall", "fa": "یادآوری غیرقابل‌درجه‌بندی" },
+          "value": 0.86,
+          "kind": "score"
+        }
+      ]
+    }
+  ]
+}

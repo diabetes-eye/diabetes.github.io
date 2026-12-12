@@ -1,0 +1,101 @@
+---
+import Base from '../../layouts/Base.astro';
+import FundusExplorer from '../../components/home/FundusExplorer.astro';
+import Icon from '../../components/home/HomeIcon.astro';
+import styles from '../../components/home/home.module.css';
+import { lp, langPaths, t, type Lang } from '../../lib/i18n';
+import { highlightRows } from '../../lib/metrics';
+
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: Lang };
+const h = t(lang).home;
+const metrics = highlightRows(lang);
+---
+
+<Base lang={lang}>
+  <div class={styles.home}>
+    <section class={styles.hero}>
+      <div class={styles.heroGrid}>
+        <div class={styles.heroCopy}>
+          <div class={styles.eyebrow}><span class={styles.statusDot} />{h.badge}</div>
+          <h1>{h.title}<span>{h.accent}</span></h1>
+          <p class={styles.intro}>{h.intro}</p>
+          <div class={styles.actions}>
+            <a class={styles.primaryButton} href={lp(lang, '/demo/')}>{h.demo}<Icon name="arrow" size={17} class={styles.directional} /></a>
+            <a class={styles.textButton} href={lp(lang, '/evidence/')}>{h.evidence}<Icon name="arrow" size={16} class={styles.directional} /></a>
+          </div>
+          <a class={styles.exploreHint} href="#fundus-explorer"><span><Icon name="down" size={15} /></span>{h.explore}</a>
+          <p class={styles.researchNote}>{h.note}</p>
+        </div>
+        <FundusExplorer lang={lang} />
+      </div>
+      <div class={styles.promiseStrip}>{h.strip.map((item) => <span><Icon name="check" size={16} />{item}</span>)}</div>
+    </section>
+
+    <section id="features" class={styles.features}>
+      <div class={styles.sectionHeading}>
+        <p class={styles.eyebrow}>{h.eyebrow}</p>
+        <h2>{h.heading}</h2>
+        <p>{h.sub}</p>
+      </div>
+      <div class={styles.featureGrid}>
+        {h.features.map(([title, body], i) => (
+          <article>
+            <span class={styles.featureIcon}><Icon name={(['layers', 'scan', 'file'] as const)[i]} size={23} /></span>
+            <span class={styles.featureIndex}>0{i + 1}</span>
+            <h3>{title}</h3>
+            <p>{body}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class={styles.metrics} aria-labelledby="metrics-heading">
+      <div class={styles.sectionHeading}>
+        <p class={styles.eyebrow}>{lang === 'fa' ? 'اندازه‌گیری‌شده، نه وعده' : 'MEASURED, NOT PROMISED'}</p>
+        <h2 id="metrics-heading">{lang === 'fa' ? 'شواهد روی داده‌های عمومی' : 'Evidence on public datasets'}</h2>
+      </div>
+      <div class={styles.metricsGrid}>
+        {metrics.map((m) => (
+          <article>
+            <strong class="ltr">{m.value}</strong>
+            <span>{m.label}</span>
+          </article>
+        ))}
+      </div>
+      <a class={styles.metricsLink} href={lp(lang, '/evidence/')}>
+        {lang === 'fa' ? 'خواندن ارزیابی کامل' : 'Read the full evaluation'}
+        <Icon name="arrow" size={16} class={styles.directional} />
+      </a>
+    </section>
+
+    <section id="how-it-works" class={styles.workflow}>
+      <div>
+        <p class={styles.eyebrow}>{h.workflow}</p>
+        <h2>{h.workflowTitle}</h2>
+        <p>{h.workflowSub}</p>
+        <div class={styles.modalities}>{h.modalities.map((item) => <span>{item}</span>)}</div>
+      </div>
+      <ol>
+        {h.steps.map(([title, body], i) => (
+          <li>
+            <span>0{i + 1}</span>
+            <div>
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class={styles.finalCta}>
+      <div>
+        <span class={styles.eyebrow}>EYEMIND</span>
+        <h2>{h.end}</h2>
+        <p>{h.endSub}</p>
+      </div>
+      <a href={lp(lang, '/request-demo/')} class={styles.primaryButton}>{h.contact}<Icon name="arrow" size={18} class={styles.directional} /></a>
+    </section>
+  </div>
+</Base>

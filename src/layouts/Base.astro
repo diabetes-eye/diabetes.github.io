@@ -1,0 +1,137 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/vazirmatn';
+import '../styles/global.css';
+import { site } from '../data/site';
+import { t, dir, lp, asset, switchLang, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  active?: string;
+  alternate?: string;
+}
+const { lang, title, description, active, alternate } = Astro.props;
+const d = t(lang);
+const name = site.name[lang];
+const fullTitle = title ? `${title} | ${name}` : `${name}: ${d.meta.tagline}`;
+const desc = description ?? d.meta.description;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const other = alternate ?? switchLang(lang, Astro.url.pathname);
+const otherLang = lang === 'en' ? 'fa' : 'en';
+
+const nav = [
+  { key: 'product', href: lp(lang, '/product/'), label: d.nav.product },
+  { key: 'evidence', href: lp(lang, '/evidence/'), label: d.nav.evidence },
+  { key: 'demo', href: lp(lang, '/demo/'), label: d.nav.tryDemo },
+  { key: 'download', href: lp(lang, '/download/'), label: d.nav.download },
+  { key: 'about', href: lp(lang, '/about/'), label: d.nav.about },
+];
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang={lang} dir={dir(lang)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={lang} href={canonical} />
+    <link rel="alternate" hreflang={otherLang} href={new URL(other, Astro.site)} />
+    <link rel="icon" type="image/svg+xml" href={asset('/favicon.svg')} />
+    <link rel="sitemap" href={asset('/sitemap-index.xml')} />
+    <meta name="theme-color" content="#f3f6f8" />
+    <meta property="og:site_name" content={name} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title ?? name} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'fa' ? 'fa_IR' : 'en_US'} />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: 'EyeMind',
+        applicationCategory: 'MedicalApplication',
+        description: d.meta.description,
+        inLanguage: lang,
+        url: new URL(lp(lang, '/'), Astro.site).href,
+      })}
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{d.nav.skip}</a>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="logo" href={lp(lang, '/')} aria-label={name}>
+          <img src={asset('/brand/eyemind-mark.svg')} alt="" width="30" height="30" />
+          <span class="logo-word" dir="ltr"><b>EYE</b><span>MIND</span></span>
+        </a>
+        <nav class="nav" aria-label={d.nav.menu} id="site-nav">
+          <ul>
+            {nav.map((n) => (
+              <li><a href={n.href} aria-current={active === n.key ? 'page' : undefined}>{n.label}</a></li>
+            ))}
+            <li class="nav-cta"><a href={lp(lang, '/request-demo/')}>{d.nav.requestDemo}</a></li>
+          </ul>
+        </nav>
+        <div class="actions">
+          <a class="lang" href={other} hreflang={otherLang} lang={otherLang}>{d.nav.language}</a>
+          <a class="btn btn-primary btn-sm" href={lp(lang, '/request-demo/')}>{d.nav.requestDemo}</a>
+          <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label={d.nav.menu}>
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap foot-grid">
+        <div>
+          <span class="logo-word" dir="ltr"><b>EYE</b><span>MIND</span></span>
+          <p class="foot-tag">{d.meta.tagline}</p>
+          <p class="foot-disc">{d.disclaimer}</p>
+        </div>
+        <div>
+          <p class="foot-head">{d.nav.product}</p>
+          <ul class="foot-links">
+            <li><a href={lp(lang, '/product/')}>{d.nav.product}</a></li>
+            <li><a href={lp(lang, '/evidence/')}>{d.nav.evidence}</a></li>
+            <li><a href={lp(lang, '/demo/')}>{d.nav.tryDemo}</a></li>
+            <li><a href={lp(lang, '/download/')}>{d.nav.download}</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="foot-head">{d.about.linksTitle}</p>
+          <ul class="foot-links">
+            <li><a href={site.researchRepo} rel="noopener">Research code</a></li>
+            <li><a href={site.healthPortalUrl} rel="noopener">HealthMind</a></li>
+            <li><a href={site.dentalMindUrl} rel="noopener">DentalMind</a></li>
+            <li><a href={lp(lang, '/about/')}>{d.nav.about}</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="wrap foot-bottom">
+        <span>© {year} EyeMind · research prototype</span>
+        <a href={site.repo} rel="noopener">GitHub</a>
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.querySelector('.menu-btn');
+      const nav = document.getElementById('site-nav');
+      btn?.addEventListener('click', () => {
+        const open = nav?.classList.toggle('open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    </script>
+  </body>
+</html>
