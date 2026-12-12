@@ -39,7 +39,6 @@ const uid = `fe-${Math.random().toString(36).slice(2, 9)}`;
     referable: demo.referable,
     showFindings: demo.showFindings,
     hideFindings: demo.hideFindings,
-    selected: label('Selected', 'انتخاب‌شده'),
     findingsCount: label(`${fundusFindings.length} example findings`, `${fundusFindings.length} یافته نمونه`),
     selectHint: label('Select a marker to explore', 'برای بررسی یک نشانه را انتخاب کنید'),
     disclaimer: demo.disclaimerNote,
@@ -105,7 +104,6 @@ const uid = `fe-${Math.random().toString(36).slice(2, 9)}`;
         <span class={styles.calloutDot} aria-hidden="true"></span>
         <span class={styles.calloutText}>
           <strong data-callout-label>{first.label[language]}</strong>
-          <em data-callout-state>{label('Selected', 'انتخاب‌شده')}</em>
         </span>
       </div>
     </div>
@@ -159,7 +157,6 @@ const uid = `fe-${Math.random().toString(36).slice(2, 9)}`;
     const selector = root.querySelector('[data-selector]');
     const callout = root.querySelector('[data-callout]');
     const calloutLabel = root.querySelector('[data-callout-label]');
-    const calloutState = root.querySelector('[data-callout-state]');
     const badge = root.querySelector('[data-badge]');
     const chip = root.querySelector('[data-chip]');
     const statusLabel = root.querySelector('[data-status-label]');
@@ -196,7 +193,6 @@ const uid = `fe-${Math.random().toString(36).slice(2, 9)}`;
       callout.style.setProperty('--callout-x', `${lx}%`);
       callout.style.setProperty('--callout-y', `${ly}%`);
       if (calloutLabel) calloutLabel.textContent = name;
-      if (calloutState) calloutState.textContent = copy.selected;
       root.style.setProperty('--finding-color', item.color);
     };
 
