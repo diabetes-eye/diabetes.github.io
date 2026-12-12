@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import ImageQualityDemo from '../../components/home/ImageQualityDemo.astro';
 import FundusExplorer from '../../components/home/FundusExplorer.astro';
 import { t, lp, langPaths, type Lang } from '../../lib/i18n';
 
@@ -31,16 +32,21 @@ const x = t(lang).demo;
       <div>
         <h2>{x.samplesTitle}</h2>
         <p class="muted">{x.emptyText}</p>
+        <p><a href="#image-quality">{lang === 'fa' ? 'آزمایش بررسی کیفیت تصویر' : 'Try the image-quality walkthrough'}</a></p>
         <p class="muted small">{x.privacy}</p>
         <p class="muted small">{t(lang).disclaimer}</p>
       </div>
       <FundusExplorer lang={lang} />
+    </div>
+    <div class="wrap quality-wrap">
+      <ImageQualityDemo lang={lang} />
     </div>
   </section>
 </Base>
 
 <style>
   .demo-page { padding-bottom: 64px; }
+  .quality-wrap { margin-block-start: 40px; }
   .demo-heading { padding-top: 40px; padding-bottom: 24px; }
   .crumb { display: flex; gap: 8px; align-items: center; color: var(--ink-3); font-size: 0.85rem; margin-bottom: 18px; }
   .heading-row { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; }

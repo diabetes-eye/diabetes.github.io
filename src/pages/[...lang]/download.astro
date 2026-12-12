@@ -1,11 +1,15 @@
 ---
 import Page from '../../layouts/Page.astro';
 import { site } from '../../data/site';
-import { t, langPaths, type Lang } from '../../lib/i18n';
+import { asset, t, langPaths, type Lang } from '../../lib/i18n';
 
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
 const d = t(lang).download;
+const previews = [
+  { file: 'dr-import.webp', label: lang === 'fa' ? 'ورود تصاویر' : 'Image import' },
+  { file: 'dr-sync.webp', label: lang === 'fa' ? 'صف همگام‌سازی' : 'Sync queue' },
+];
 ---
 
 <Page lang={lang} title={d.title} subtitle={d.subtitle} active="download">
@@ -16,6 +20,17 @@ const d = t(lang).download;
       </ul>
       <a class="btn btn-primary" href={site.androidRelease} rel="noopener">{d.cta}</a>
       <p class="muted small">{t(lang).disclaimer}</p>
+      <section class="app-previews" aria-labelledby="preview-title">
+        <h2 id="preview-title">{lang === 'fa' ? 'پیش‌نمایش دموی اندروید' : 'Android demo screenshots'}</h2>
+        <div class="screens">
+          {previews.map(({ file, label }) => (
+            <a href={asset('/brand/' + file)}>
+              <img src={asset('/brand/' + file)} width="390" height="866" loading="lazy" decoding="async" alt="" />
+              <span>{label} <span aria-hidden="true">{lang === 'fa' ? '↖' : '↗'}</span></span>
+            </a>
+          ))}
+        </div>
+      </section>
     </div>
   </section>
 </Page>
@@ -25,4 +40,9 @@ const d = t(lang).download;
   .panel ul { margin: 0 0 24px; padding-inline-start: 1.2rem; color: var(--ink-2); }
   .panel li { margin-bottom: 10px; }
   .panel .btn { margin-bottom: 18px; }
+  .app-previews { margin-block-start: 32px; }
+  .app-previews h2 { font-size: 1.22rem; }
+  .screens { display: grid; grid-template-columns: repeat(2, minmax(0, 155px)); gap: 16px; margin-block-start: 16px; }
+  .screens a { display: grid; gap: .45rem; text-align: center; font-size: .85rem; font-weight: 650; }
+  .screens img { width: 100%; height: auto; border: 4px solid var(--navy); border-radius: 14px; }
 </style>

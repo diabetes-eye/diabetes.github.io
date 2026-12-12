@@ -1,0 +1,96 @@
+---
+import { asset, type Lang } from '../../lib/i18n';
+
+const { lang } = Astro.props as { lang: Lang };
+const tr = (en: string, fa: string) => lang === 'fa' ? fa : en;
+const cases = [
+  {
+    key: 'clear',
+    label: tr('Clear image', 'تصویر واضح'),
+    image: 'fundus.webp',
+    alt: tr('Synthetic fundus with sharp blood vessels', 'فوندوس ساختگی با عروق واضح'),
+    title: tr('Gradable example', 'نمونه قابل درجه‌بندی'),
+    text: tr('Visible detail and even illumination let this example proceed to the grading stage.', 'جزئیات واضح و نور یکنواخت امکان ورود به مرحله درجه‌بندی را فراهم می‌کند.'),
+  },
+  {
+    key: 'blurred',
+    label: tr('Blurred image', 'تصویر تار'),
+    image: 'retake.webp',
+    alt: tr('Synthetic fundus with blurred blood vessels', 'فوندوس ساختگی با عروق تار'),
+    title: tr('Ungradable example', 'نمونه غیرقابل درجه‌بندی'),
+    text: tr('The vessel detail is hard to distinguish. In this example, the quality check requests another image.', 'تشخیص جزئیات عروق دشوار است. در این نمونه، بررسی کیفیت درخواست تصویر تازه می‌دهد.'),
+  },
+];
+---
+
+<section class="quality card" data-quality-demo id="image-quality" aria-labelledby="quality-title">
+  <div class="quality-copy">
+    <p class="eyebrow">{tr('Image quality gate', 'بررسی کیفیت تصویر')}</p>
+    <h2 id="quality-title">{tr('Compare two fundus images', 'مقایسه دو تصویر فوندوس')}</h2>
+    <p class="muted">{tr('Choose a synthetic sample to see how image quality affects whether the workflow continues to grading.', 'یک نمونه ساختگی را انتخاب کنید تا تأثیر کیفیت تصویر بر ادامه درجه‌بندی را ببینید.')}</p>
+    <div class="choices" role="group" aria-label={tr('Select an image', 'انتخاب تصویر')} data-quality-controls hidden>
+      {cases.map(({ key, label }, index) => (
+        <button type="button" class="btn" aria-pressed={index === 0 ? 'true' : 'false'} data-quality-choice={key}>{label}</button>
+      ))}
+    </div>
+    <p class="muted small">{tr('The walkthrough uses preset outcomes. The research model runs separately.', 'نتیجه هر نمونه از پیش تعیین شده است. مدل پژوهشی جداگانه اجرا می‌شود.')}</p>
+  </div>
+  <div role="status" aria-live="polite">
+    {cases.map((sample, index) => (
+      <div class="quality-result" data-quality-result={sample.key} hidden={index > 0}>
+        <img src={asset('/brand/' + sample.image)} alt={sample.alt} width="840" height="840" loading="lazy" decoding="async" />
+        <div>
+          <h3>{sample.title}</h3>
+          <p>{sample.text}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  const demo = document.querySelector<HTMLElement>('[data-quality-demo]');
+  const choices = demo?.querySelector<HTMLElement>('[data-quality-controls]');
+  if (demo && choices) {
+    const buttons = choices.querySelectorAll<HTMLButtonElement>('[data-quality-choice]');
+    const results = demo.querySelectorAll<HTMLElement>('[data-quality-result]');
+    choices.hidden = false;
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
+        for (const result of results) result.hidden = result.dataset.qualityResult !== button.dataset.qualityChoice;
+      });
+    }
+  }
+</script>
+
+<style>
+  [hidden] { display: none !important; }
+  .quality {
+    display: grid;
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+    gap: clamp(20px, 4vw, 46px);
+    align-items: center;
+    padding: clamp(16px, 3vw, 30px);
+  }
+  .quality h2 { font-size: clamp(1.45rem, 3vw, 2rem); margin-block: .35rem .7rem; }
+  .quality p, .quality-result p { margin: 0; }
+  .choices { display: flex; flex-wrap: wrap; gap: .45rem; margin-block: 1rem .7rem; }
+  .choices button { border: 1px solid var(--rule); background: var(--surface); color: var(--ink); cursor: pointer; }
+  .choices button[aria-pressed="true"] { border-color: var(--teal); background: var(--teal); color: #fff; }
+  .quality-result {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    align-items: center;
+    overflow: hidden;
+    border-radius: var(--r);
+    background: var(--navy);
+    color: #f0fcff;
+  }
+  .quality-result img { display: block; width: 100%; height: auto; }
+  .quality-result div { padding: clamp(12px, 2vw, 20px); }
+  .quality-result h3 { margin-block-end: .38rem; font-size: 1.05rem; }
+  .quality-result p { color: #c6e0e5; font-size: .88rem; }
+  @media (max-width: 760px) { .quality { grid-template-columns: 1fr; } }
+  @media (max-width: 500px) { .quality-result { grid-template-columns: 1fr; } }
+</style>

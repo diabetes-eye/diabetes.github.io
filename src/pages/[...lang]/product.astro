@@ -1,6 +1,6 @@
 ---
 import Page from '../../layouts/Page.astro';
-import { t, langPaths, type Lang } from '../../lib/i18n';
+import { asset, t, langPaths, type Lang } from '../../lib/i18n';
 
 export const getStaticPaths = langPaths;
 const { lang } = Astro.props as { lang: Lang };
@@ -21,6 +21,11 @@ const status = t(lang).status;
           </article>
         ))}
       </div>
+
+      <figure class="workstation">
+        <img src={asset('/brand/clinic.webp')} alt={lang === 'fa' ? 'نمای مفهومی دوربین فوندوس در کنار نمایشگر تصویر شبکیه' : 'Illustration of a fundus camera and a monitor displaying a retinal image'} width="1360" height="907" loading="lazy" decoding="async" />
+        <figcaption>{lang === 'fa' ? 'نمای مفهومی تجهیزات تصویربرداری فوندوس' : 'Illustrative fundus imaging workstation'}</figcaption>
+      </figure>
 
       <h2 class="h">{p.stagesTitle}</h2>
       <div class="stages">
@@ -46,6 +51,9 @@ const status = t(lang).status;
 
 <style>
   .h { font-size: 1.4rem; margin: 8px 0 18px; }
+  .workstation { margin: 0 0 38px; max-width: 760px; border: 1px solid var(--rule); border-radius: var(--r); overflow: hidden; background: var(--surface); }
+  .workstation img { display: block; width: 100%; height: auto; }
+  .workstation figcaption { padding: 8px 14px; color: var(--ink-2); font-size: .83rem; }
   .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 48px; }
   .grid4 h3, .stage h3 { margin-top: 12px; font-size: 1.05rem; }
   .grid4 p, .stage p { margin-top: 8px; font-size: 0.92rem; }
