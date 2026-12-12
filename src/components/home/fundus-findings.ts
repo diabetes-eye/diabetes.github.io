@@ -123,8 +123,8 @@ export const fundusFindings: FundusFinding[] = [
     x: 68,
     y: 46,
     r: 1.9,
-    labelX: 86,
-    labelY: 22,
+    labelX: 72,
+    labelY: 18,
     label: ['Hard exudate', 'اگزودای سخت'],
     category: ['Leakage finding', 'یافته نشت'],
     description: [
@@ -143,8 +143,8 @@ export const fundusFindings: FundusFinding[] = [
     x: 72,
     y: 54,
     r: 1.9,
-    labelX: 88,
-    labelY: 52,
+    labelX: 78,
+    labelY: 40,
     label: ['Hard exudate', 'اگزودای سخت'],
     category: ['Leakage finding', 'یافته نشت'],
     description: [

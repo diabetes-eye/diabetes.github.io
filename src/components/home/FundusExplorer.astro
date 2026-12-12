@@ -179,21 +179,41 @@ const uid = `fe-${Math.random().toString(36).slice(2, 9)}`;
     const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 
     const paintCallout = (item) => {
-      if (!item || !callout || !leader) return;
+      if (!item || !(callout instanceof HTMLElement) || !leader) return;
       const langIdx = root.dataset.lang === 'fa' ? 1 : 0;
       const name = item.label[langIdx];
-      // Keep the pill inside the circular fundus (rough inset from edges).
-      const lx = clamp(item.labelX, 14, 86);
-      const ly = clamp(item.labelY, 10, 88);
+      if (calloutLabel) calloutLabel.textContent = name;
+      callout.style.setProperty('--callout-color', item.color);
+      root.style.setProperty('--finding-color', item.color);
+
+      // Place first, then nudge so the full pill stays inside the stage.
+      let lx = clamp(item.labelX, 18, 82);
+      let ly = clamp(item.labelY, 12, 88);
+      callout.style.setProperty('--callout-x', `${lx}%`);
+      callout.style.setProperty('--callout-y', `${ly}%`);
+      const stage = callout.parentElement;
+      if (stage) {
+        const stageBox = stage.getBoundingClientRect();
+        const pillBox = callout.getBoundingClientRect();
+        const pad = 10;
+        const overflowRight = pillBox.right - (stageBox.right - pad);
+        const overflowLeft = stageBox.left + pad - pillBox.left;
+        const overflowBottom = pillBox.bottom - (stageBox.bottom - pad);
+        const overflowTop = stageBox.top + pad - pillBox.top;
+        if (overflowRight > 0) lx -= (overflowRight / stageBox.width) * 100;
+        if (overflowLeft > 0) lx += (overflowLeft / stageBox.width) * 100;
+        if (overflowBottom > 0) ly -= (overflowBottom / stageBox.height) * 100;
+        if (overflowTop > 0) ly += (overflowTop / stageBox.height) * 100;
+        lx = clamp(lx, 16, 84);
+        ly = clamp(ly, 10, 90);
+        callout.style.setProperty('--callout-x', `${lx}%`);
+        callout.style.setProperty('--callout-y', `${ly}%`);
+      }
+
       const elbowX = item.x < lx ? item.x + Math.min(8, (lx - item.x) * 0.35) : item.x - Math.min(8, (item.x - lx) * 0.35);
       const elbowY = ly < item.y ? ly + 6 : ly - 6;
       leader.setAttribute('d', `M${item.x} ${item.y} L${elbowX} ${elbowY} L${lx} ${ly}`);
       leader.setAttribute('stroke', item.color);
-      callout.style.setProperty('--callout-color', item.color);
-      callout.style.setProperty('--callout-x', `${lx}%`);
-      callout.style.setProperty('--callout-y', `${ly}%`);
-      if (calloutLabel) calloutLabel.textContent = name;
-      root.style.setProperty('--finding-color', item.color);
     };
 
     const selectFinding = (index) => {
