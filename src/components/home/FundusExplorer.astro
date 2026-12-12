@@ -39,7 +39,7 @@ const uid = `fe-${Math.random().toString(36).slice(2, 9)}`;
     referable: demo.referable,
     showFindings: demo.showFindings,
     hideFindings: demo.hideFindings,
-    selected: label('SELECTED', 'انتخاب‌شده'),
+    selected: label('Selected', 'انتخاب‌شده'),
     findingsCount: label(`${fundusFindings.length} example findings`, `${fundusFindings.length} یافته نمونه`),
     selectHint: label('Select a marker to explore', 'برای بررسی یک نشانه را انتخاب کنید'),
     disclaimer: demo.disclaimerNote,
@@ -68,16 +68,14 @@ const uid = `fe-${Math.random().toString(36).slice(2, 9)}`;
     </div>
     <div class={styles.fundusStage}>
       <img data-fundus src={healthySrc} width="1024" height="1024" alt={label('Synthetic fundus illustration', 'تصویرسازی فوندوس ساختگی')} />
-      <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" role="group" aria-label={label('Annotated synthetic fundus', 'فوندوس ساختگی نشانه‌گذاری‌شده')} dir="ltr">
+      <svg class={styles.overlaySvg} viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" role="group" aria-label={label('Annotated synthetic fundus', 'فوندوس ساختگی نشانه‌گذاری‌شده')} dir="ltr">
         <defs>
-          <linearGradient id={`${uid}-scan`} x1="0" x2="1">
-            <stop offset="0" stop-color="#7ac5ac" stop-opacity="0" />
-            <stop offset="0.5" stop-color="#7ac5ac" stop-opacity="0.35" />
-            <stop offset="1" stop-color="#7ac5ac" stop-opacity="0" />
-          </linearGradient>
+          <filter id={`${uid}-glow`} x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="0" dy="0" stdDeviation="1.2" flood-color="#ffffff" flood-opacity="0.55" />
+          </filter>
         </defs>
-        <rect class={styles.scanSweep} x="0" y="0" width="8" height="100" fill={`url(#${uid}-scan)`} />
         <g data-findings-layer hidden>
+          <path data-leader class={styles.leader} fill="none" stroke={first.color} stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round" d="" />
           {fundusFindings.map((item, index) => (
             <g
               data-marker
@@ -94,22 +92,22 @@ const uid = `fe-${Math.random().toString(36).slice(2, 9)}`;
               aria-label={item.label[language]}
               aria-pressed={index === 0 ? 'true' : 'false'}
               class={styles.findingDot}
-              style={`--dot-color:${item.color}`}
+              style={`--marker-color:${item.color}`}
             >
-              <circle cx={item.x} cy={item.y} r="5" fill="transparent" />
-              <circle cx={item.x} cy={item.y} r={item.r + 2.2} fill="none" stroke={item.color} stroke-opacity="0.9" stroke-width="0.7" />
-              <circle cx={item.x} cy={item.y} r={item.r} fill={item.color} fill-opacity="0.92" />
+              <circle class={styles.hit} cx={item.x} cy={item.y} r="6" />
+              <circle class={styles.ring} cx={item.x} cy={item.y} r={item.r + 2.8} />
+              <circle class={styles.core} cx={item.x} cy={item.y} r={item.r + 0.35} fill={item.color} />
             </g>
           ))}
-          <g data-callout pointer-events="none">
-            <path data-leader fill="none" stroke={first.color} stroke-width="0.45" opacity="0.75" d={`M${first.x} ${first.y} L${first.x} ${first.labelY + 4} L${first.labelX} ${first.labelY + 4}`} />
-            <rect data-label-box x={first.labelX - 16} y={first.labelY - 3} width="32" height="7" rx="3.5" fill="#102b30" stroke={first.color} stroke-opacity="0.55" />
-            <text data-label x={first.labelX} y={first.labelY + 1.6} text-anchor="middle" fill={first.color} font-size="2.6" font-family="Inter, system-ui, sans-serif" font-weight="600">
-              {first.label[language]}
-            </text>
-          </g>
         </g>
       </svg>
+      <div class={styles.callout} data-callout hidden style={`--callout-color:${first.color}; --callout-x:${first.labelX}%; --callout-y:${first.labelY}%`}>
+        <span class={styles.calloutDot} aria-hidden="true"></span>
+        <span class={styles.calloutText}>
+          <strong data-callout-label>{first.label[language]}</strong>
+          <em data-callout-state>{label('Selected', 'انتخاب‌شده')}</em>
+        </span>
+      </div>
     </div>
     <div class={styles.viewerFooter}>
       <span><i></i><span data-footer-count>{label('Clear sample', 'نمونه شفاف')}</span></span>
@@ -159,6 +157,9 @@ const uid = `fe-${Math.random().toString(36).slice(2, 9)}`;
     const img = root.querySelector('[data-fundus]');
     const layer = root.querySelector('[data-findings-layer]');
     const selector = root.querySelector('[data-selector]');
+    const callout = root.querySelector('[data-callout]');
+    const calloutLabel = root.querySelector('[data-callout-label]');
+    const calloutState = root.querySelector('[data-callout-state]');
     const badge = root.querySelector('[data-badge]');
     const chip = root.querySelector('[data-chip]');
     const statusLabel = root.querySelector('[data-status-label]');
@@ -173,31 +174,29 @@ const uid = `fe-${Math.random().toString(36).slice(2, 9)}`;
     const markers = root.querySelectorAll('[data-marker]');
     const findingBtns = root.querySelectorAll('[data-finding]');
     const leader = root.querySelector('[data-leader]');
-    const labelBox = root.querySelector('[data-label-box]');
-    const labelText = root.querySelector('[data-label]');
 
     let sample = 'healthy';
     let showFindings = true;
     let active = 0;
 
-    const estimateWidth = (text) => Math.max(28, Math.min(46, text.length * 1.55 + 8));
+    const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 
     const paintCallout = (item) => {
-      if (!item || !leader || !labelBox || !labelText) return;
-      const w = estimateWidth(item.label[root.dataset.lang === 'fa' ? 1 : 0] || item.label[0]);
-      const lx = item.labelX;
-      const ly = item.labelY;
-      const midY = (item.y + ly) / 2;
-      leader.setAttribute('d', `M${item.x} ${item.y} L${item.x} ${midY} L${lx} ${ly + 3.5}`);
+      if (!item || !callout || !leader) return;
+      const langIdx = root.dataset.lang === 'fa' ? 1 : 0;
+      const name = item.label[langIdx];
+      // Keep the pill inside the circular fundus (rough inset from edges).
+      const lx = clamp(item.labelX, 14, 86);
+      const ly = clamp(item.labelY, 10, 88);
+      const elbowX = item.x < lx ? item.x + Math.min(8, (lx - item.x) * 0.35) : item.x - Math.min(8, (item.x - lx) * 0.35);
+      const elbowY = ly < item.y ? ly + 6 : ly - 6;
+      leader.setAttribute('d', `M${item.x} ${item.y} L${elbowX} ${elbowY} L${lx} ${ly}`);
       leader.setAttribute('stroke', item.color);
-      labelBox.setAttribute('x', String(lx - w / 2));
-      labelBox.setAttribute('y', String(ly - 3));
-      labelBox.setAttribute('width', String(w));
-      labelBox.setAttribute('stroke', item.color);
-      labelText.setAttribute('x', String(lx));
-      labelText.setAttribute('y', String(ly + 1.6));
-      labelText.setAttribute('fill', item.color);
-      labelText.textContent = `${item.label[root.dataset.lang === 'fa' ? 1 : 0]} · ${copy.selected}`;
+      callout.style.setProperty('--callout-color', item.color);
+      callout.style.setProperty('--callout-x', `${lx}%`);
+      callout.style.setProperty('--callout-y', `${ly}%`);
+      if (calloutLabel) calloutLabel.textContent = name;
+      if (calloutState) calloutState.textContent = copy.selected;
       root.style.setProperty('--finding-color', item.color);
     };
 
@@ -219,9 +218,11 @@ const uid = `fe-${Math.random().toString(36).slice(2, 9)}`;
 
     const apply = () => {
       const refer = sample === 'referable';
+      const showOverlay = refer && showFindings;
       img?.setAttribute('src', refer ? root.dataset.referSrc || '' : root.dataset.healthySrc || '');
       if (badge) badge.textContent = refer ? copy.referable : copy.healthy;
-      layer?.toggleAttribute('hidden', !(refer && showFindings));
+      layer?.toggleAttribute('hidden', !showOverlay);
+      callout?.toggleAttribute('hidden', !showOverlay);
       selector?.toggleAttribute('hidden', !refer);
       sampleBtns.forEach((btn) => {
         btn.setAttribute('aria-pressed', btn.getAttribute('data-sample') === sample ? 'true' : 'false');
@@ -259,10 +260,7 @@ const uid = `fe-${Math.random().toString(36).slice(2, 9)}`;
       apply();
     });
     markers.forEach((el) => {
-      const activate = () => {
-        const idx = Number(el.getAttribute('data-index') || 0);
-        selectFinding(idx);
-      };
+      const activate = () => selectFinding(Number(el.getAttribute('data-index') || 0));
       el.addEventListener('click', activate);
       el.addEventListener('keydown', (event) => {
         if (event.key === 'Enter' || event.key === ' ') {
@@ -272,9 +270,7 @@ const uid = `fe-${Math.random().toString(36).slice(2, 9)}`;
       });
     });
     findingBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        selectFinding(Number(btn.getAttribute('data-index') || 0));
-      });
+      btn.addEventListener('click', () => selectFinding(Number(btn.getAttribute('data-index') || 0)));
     });
     apply();
   });

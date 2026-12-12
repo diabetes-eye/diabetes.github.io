@@ -5,7 +5,7 @@ export type FundusFinding = {
   x: number;
   y: number;
   r: number;
-  /** Label pill anchor (viewBox coords). */
+  /** Callout anchor as % of the fundus stage. */
   labelX: number;
   labelY: number;
   label: [string, string];
@@ -22,9 +22,9 @@ export const fundusFindings: FundusFinding[] = [
     color: '#7ac5ac',
     x: 28,
     y: 48,
-    r: 2.4,
-    labelX: 14,
-    labelY: 18,
+    r: 2.6,
+    labelX: 18,
+    labelY: 16,
     label: ['Optic disc', 'دیسک بینایی'],
     category: ['Landmark', 'نشانه‌شناسی'],
     description: [
@@ -39,12 +39,12 @@ export const fundusFindings: FundusFinding[] = [
   {
     id: 'h1',
     kind: 'hemorrhage',
-    color: '#c2543a',
+    color: '#e36a4e',
     x: 48,
     y: 38,
-    r: 1.5,
+    r: 1.7,
     labelX: 48,
-    labelY: 14,
+    labelY: 12,
     label: ['Dot hemorrhage', 'خونریزی نقطه‌ای'],
     category: ['Vascular finding', 'یافته عروقی'],
     description: [
@@ -59,12 +59,12 @@ export const fundusFindings: FundusFinding[] = [
   {
     id: 'h2',
     kind: 'hemorrhage',
-    color: '#c2543a',
+    color: '#e36a4e',
     x: 55,
     y: 58,
-    r: 1.5,
+    r: 1.7,
     labelX: 78,
-    labelY: 72,
+    labelY: 78,
     label: ['Blot hemorrhage', 'خونریزی لکه‌ای'],
     category: ['Vascular finding', 'یافته عروقی'],
     description: [
@@ -79,12 +79,12 @@ export const fundusFindings: FundusFinding[] = [
   {
     id: 'h3',
     kind: 'hemorrhage',
-    color: '#c2543a',
+    color: '#e36a4e',
     x: 40,
     y: 62,
-    r: 1.5,
+    r: 1.7,
     labelX: 18,
-    labelY: 78,
+    labelY: 82,
     label: ['Dot hemorrhage', 'خونریزی نقطه‌ای'],
     category: ['Vascular finding', 'یافته عروقی'],
     description: [
@@ -102,9 +102,9 @@ export const fundusFindings: FundusFinding[] = [
     color: '#6aa8c9',
     x: 62,
     y: 50,
-    r: 2.2,
+    r: 2.4,
     labelX: 62,
-    labelY: 88,
+    labelY: 90,
     label: ['Macula', 'ماکولا'],
     category: ['Landmark', 'نشانه‌شناسی'],
     description: [
@@ -119,12 +119,12 @@ export const fundusFindings: FundusFinding[] = [
   {
     id: 'e1',
     kind: 'exudate',
-    color: '#e8c14a',
+    color: '#f0c14d',
     x: 68,
     y: 46,
-    r: 1.7,
+    r: 1.9,
     labelX: 86,
-    labelY: 28,
+    labelY: 22,
     label: ['Hard exudate', 'اگزودای سخت'],
     category: ['Leakage finding', 'یافته نشت'],
     description: [
@@ -139,12 +139,12 @@ export const fundusFindings: FundusFinding[] = [
   {
     id: 'e2',
     kind: 'exudate',
-    color: '#e8c14a',
+    color: '#f0c14d',
     x: 72,
     y: 54,
-    r: 1.7,
+    r: 1.9,
     labelX: 88,
-    labelY: 54,
+    labelY: 52,
     label: ['Hard exudate', 'اگزودای سخت'],
     category: ['Leakage finding', 'یافته نشت'],
     description: [
