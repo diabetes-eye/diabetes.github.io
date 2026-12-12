@@ -3,6 +3,7 @@ import Icon from './HomeIcon.astro';
 import styles from './home.module.css';
 import { asset, type Lang } from '../../lib/i18n';
 import { t } from '../../lib/i18n';
+import { fundusFindings } from './fundus-findings';
 
 interface Props {
   lang: Lang;
@@ -10,15 +11,21 @@ interface Props {
 const { lang } = Astro.props;
 const f = t(lang).findings;
 const demo = t(lang).demo;
+const language = lang === 'fa' ? 1 : 0;
+const label = (en: string, fa: string) => (language ? fa : en);
 const healthySrc = asset('/brand/fundus-healthy.jpg');
 const referSrc = asset('/brand/fundus-referable.jpg');
+const first = fundusFindings[0];
+const uid = `fe-${Math.random().toString(36).slice(2, 9)}`;
 ---
 
 <div
   class={styles.explorer}
-  id="fundus-explorer"
+  data-fundus-explorer
+  id={uid}
   data-healthy-src={healthySrc}
   data-refer-src={referSrc}
+  data-lang={lang}
   data-copy={JSON.stringify({
     healthyTitle: f.healthyTitle,
     healthyBody: f.healthyBody,
@@ -32,19 +39,20 @@ const referSrc = asset('/brand/fundus-referable.jpg');
     referable: demo.referable,
     showFindings: demo.showFindings,
     hideFindings: demo.hideFindings,
-    microaneurysm: f.microaneurysm,
-    exudate: f.exudate,
-    disc: f.disc,
-    macula: f.macula,
+    selected: label('SELECTED', 'انتخاب‌شده'),
+    findingsCount: label(`${fundusFindings.length} example findings`, `${fundusFindings.length} یافته نمونه`),
+    selectHint: label('Select a marker to explore', 'برای بررسی یک نشانه را انتخاب کنید'),
     disclaimer: demo.disclaimerNote,
   })}
+  data-findings={JSON.stringify(fundusFindings)}
+  style={`--finding-color:${first.color}`}
 >
   <div class={styles.viewer}>
     <div class={styles.viewerHeader}>
       <div>
         <span class={styles.viewerIcon}><Icon name="eye" size={16} /></span>
         <div>
-          <strong>EyeMind review</strong>
+          <strong>{label('The finding-by-finding view', 'نمای یافته‌به‌یافته')}</strong>
           <span>SYNTHETIC FUNDUS · RESEARCH</span>
         </div>
       </div>
@@ -59,49 +67,66 @@ const referSrc = asset('/brand/fundus-referable.jpg');
       </div>
     </div>
     <div class={styles.fundusStage}>
-      <img data-fundus src={healthySrc} width="1024" height="1024" alt="" />
-      <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <img data-fundus src={healthySrc} width="1024" height="1024" alt={label('Synthetic fundus illustration', 'تصویرسازی فوندوس ساختگی')} />
+      <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" role="group" aria-label={label('Annotated synthetic fundus', 'فوندوس ساختگی نشانه‌گذاری‌شده')} dir="ltr">
         <defs>
-          <linearGradient id="scanGrad" x1="0" x2="1">
+          <linearGradient id={`${uid}-scan`} x1="0" x2="1">
             <stop offset="0" stop-color="#7ac5ac" stop-opacity="0" />
             <stop offset="0.5" stop-color="#7ac5ac" stop-opacity="0.35" />
             <stop offset="1" stop-color="#7ac5ac" stop-opacity="0" />
           </linearGradient>
         </defs>
-        <rect class={styles.scanSweep} x="0" y="0" width="8" height="100" fill="url(#scanGrad)" />
+        <rect class={styles.scanSweep} x="0" y="0" width="8" height="100" fill={`url(#${uid}-scan)`} />
         <g data-findings-layer hidden>
-          <!-- positions tuned for the referable synthetic image (disc left, macula right-center) -->
-          <g class={styles.findingDot} data-kind="disc" data-id="disc" transform="translate(28 48)">
-            <circle r="2.2" /><circle r="4.2" />
-          </g>
-          <g class={styles.findingDot} data-kind="macula" data-id="macula" transform="translate(62 50)">
-            <circle r="2.2" /><circle r="4.2" />
-          </g>
-          <g class={styles.findingDot} data-kind="hemorrhage" data-id="h1" transform="translate(48 38)">
-            <circle r="1.4" /><circle r="3" />
-          </g>
-          <g class={styles.findingDot} data-kind="hemorrhage" data-id="h2" transform="translate(55 58)">
-            <circle r="1.4" /><circle r="3" />
-          </g>
-          <g class={styles.findingDot} data-kind="hemorrhage" data-id="h3" transform="translate(40 62)">
-            <circle r="1.4" /><circle r="3" />
-          </g>
-          <g class={styles.findingDot} data-kind="exudate" data-id="e1" transform="translate(68 46)">
-            <circle r="1.6" /><circle r="3.2" />
-          </g>
-          <g class={styles.findingDot} data-kind="exudate" data-id="e2" transform="translate(72 54)">
-            <circle r="1.6" /><circle r="3.2" />
+          {fundusFindings.map((item, index) => (
+            <g
+              data-marker
+              data-index={index}
+              data-id={item.id}
+              data-kind={item.kind}
+              data-color={item.color}
+              data-x={item.x}
+              data-y={item.y}
+              data-label-x={item.labelX}
+              data-label-y={item.labelY}
+              role="button"
+              tabindex="0"
+              aria-label={item.label[language]}
+              aria-pressed={index === 0 ? 'true' : 'false'}
+              class={styles.findingDot}
+              style={`--dot-color:${item.color}`}
+            >
+              <circle cx={item.x} cy={item.y} r="5" fill="transparent" />
+              <circle cx={item.x} cy={item.y} r={item.r + 2.2} fill="none" stroke={item.color} stroke-opacity="0.9" stroke-width="0.7" />
+              <circle cx={item.x} cy={item.y} r={item.r} fill={item.color} fill-opacity="0.92" />
+            </g>
+          ))}
+          <g data-callout pointer-events="none">
+            <path data-leader fill="none" stroke={first.color} stroke-width="0.45" opacity="0.75" d={`M${first.x} ${first.y} L${first.x} ${first.labelY + 4} L${first.labelX} ${first.labelY + 4}`} />
+            <rect data-label-box x={first.labelX - 16} y={first.labelY - 3} width="32" height="7" rx="3.5" fill="#102b30" stroke={first.color} stroke-opacity="0.55" />
+            <text data-label x={first.labelX} y={first.labelY + 1.6} text-anchor="middle" fill={first.color} font-size="2.6" font-family="Inter, system-ui, sans-serif" font-weight="600">
+              {first.label[language]}
+            </text>
           </g>
         </g>
       </svg>
     </div>
     <div class={styles.viewerFooter}>
-      <span><i></i><span data-quality>{f.qualityOk}</span></span>
-      <span>{demo.disclaimerNote}</span>
+      <span><i></i><span data-footer-count>{label('Clear sample', 'نمونه شفاف')}</span></span>
+      <span data-footer-hint>{demo.disclaimerNote}</span>
     </div>
   </div>
 
-  <div class={styles.findingDetail}>
+  <div class={styles.findingSelector} role="group" aria-label={label('Example findings', 'یافته‌های نمونه')} data-selector hidden>
+    {fundusFindings.map((item, index) => (
+      <button type="button" data-finding data-index={index} aria-pressed={index === 0 ? 'true' : 'false'} style={`--chip-color:${item.color}`}>
+        <span>{String(index + 1).padStart(2, '0')}</span>
+        {item.label[language]}
+      </button>
+    ))}
+  </div>
+
+  <div class={styles.findingDetail} data-detail-panel>
     <div class={styles.detailTitle}>
       <span class={styles.chip} data-chip>OK</span>
       <div>
@@ -125,37 +150,79 @@ const referSrc = asset('/brand/fundus-referable.jpg');
 </div>
 
 <script>
-  const root = document.getElementById('fundus-explorer');
-  if (root) {
+  document.querySelectorAll('[data-fundus-explorer]').forEach((root) => {
+    if (!(root instanceof HTMLElement) || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+
     const copy = JSON.parse(root.dataset.copy || '{}');
+    const findings = JSON.parse(root.dataset.findings || '[]');
     const img = root.querySelector('[data-fundus]');
     const layer = root.querySelector('[data-findings-layer]');
+    const selector = root.querySelector('[data-selector]');
     const badge = root.querySelector('[data-badge]');
-    const quality = root.querySelector('[data-quality]');
     const chip = root.querySelector('[data-chip]');
     const statusLabel = root.querySelector('[data-status-label]');
     const title = root.querySelector('[data-title]');
     const body = root.querySelector('[data-body]');
     const next = root.querySelector('[data-next]');
     const findingLabel = root.querySelector('[data-finding-label]');
+    const footerCount = root.querySelector('[data-footer-count]');
+    const footerHint = root.querySelector('[data-footer-hint]');
     const sampleBtns = root.querySelectorAll('[data-sample]');
     const toggleBtn = root.querySelector('[data-toggle-findings]');
+    const markers = root.querySelectorAll('[data-marker]');
+    const findingBtns = root.querySelectorAll('[data-finding]');
+    const leader = root.querySelector('[data-leader]');
+    const labelBox = root.querySelector('[data-label-box]');
+    const labelText = root.querySelector('[data-label]');
 
     let sample = 'healthy';
     let showFindings = true;
+    let active = 0;
+
+    const estimateWidth = (text) => Math.max(28, Math.min(46, text.length * 1.55 + 8));
+
+    const paintCallout = (item) => {
+      if (!item || !leader || !labelBox || !labelText) return;
+      const w = estimateWidth(item.label[root.dataset.lang === 'fa' ? 1 : 0] || item.label[0]);
+      const lx = item.labelX;
+      const ly = item.labelY;
+      const midY = (item.y + ly) / 2;
+      leader.setAttribute('d', `M${item.x} ${item.y} L${item.x} ${midY} L${lx} ${ly + 3.5}`);
+      leader.setAttribute('stroke', item.color);
+      labelBox.setAttribute('x', String(lx - w / 2));
+      labelBox.setAttribute('y', String(ly - 3));
+      labelBox.setAttribute('width', String(w));
+      labelBox.setAttribute('stroke', item.color);
+      labelText.setAttribute('x', String(lx));
+      labelText.setAttribute('y', String(ly + 1.6));
+      labelText.setAttribute('fill', item.color);
+      labelText.textContent = `${item.label[root.dataset.lang === 'fa' ? 1 : 0]} · ${copy.selected}`;
+      root.style.setProperty('--finding-color', item.color);
+    };
+
+    const selectFinding = (index) => {
+      active = index;
+      const item = findings[index];
+      if (!item) return;
+      markers.forEach((m) => m.setAttribute('aria-pressed', m.getAttribute('data-index') === String(index) ? 'true' : 'false'));
+      findingBtns.forEach((b) => b.setAttribute('aria-pressed', b.getAttribute('data-index') === String(index) ? 'true' : 'false'));
+      const langIdx = root.dataset.lang === 'fa' ? 1 : 0;
+      if (chip) chip.textContent = String(index + 1).padStart(2, '0');
+      if (statusLabel) statusLabel.textContent = item.category[langIdx];
+      if (title) title.textContent = item.label[langIdx];
+      if (body) body.textContent = item.description[langIdx];
+      if (findingLabel) findingLabel.textContent = item.label[langIdx];
+      if (next) next.textContent = item.next[langIdx];
+      paintCallout(item);
+    };
 
     const apply = () => {
       const refer = sample === 'referable';
       img?.setAttribute('src', refer ? root.dataset.referSrc || '' : root.dataset.healthySrc || '');
       if (badge) badge.textContent = refer ? copy.referable : copy.healthy;
-      if (quality) quality.textContent = refer ? copy.qualityWarn : copy.qualityOk;
-      if (chip) chip.textContent = refer ? 'REF' : 'OK';
-      if (statusLabel) statusLabel.textContent = refer ? copy.qualityWarn : copy.qualityOk;
-      if (title) title.textContent = refer ? copy.referTitle : copy.healthyTitle;
-      if (body) body.textContent = refer ? copy.referBody : copy.healthyBody;
-      if (next) next.textContent = refer ? copy.nextRefer : copy.nextHealthy;
-      if (findingLabel) findingLabel.textContent = refer ? copy.microaneurysm : copy.disc;
       layer?.toggleAttribute('hidden', !(refer && showFindings));
+      selector?.toggleAttribute('hidden', !refer);
       sampleBtns.forEach((btn) => {
         btn.setAttribute('aria-pressed', btn.getAttribute('data-sample') === sample ? 'true' : 'false');
       });
@@ -164,11 +231,26 @@ const referSrc = asset('/brand/fundus-referable.jpg');
         toggleBtn.textContent = showFindings ? copy.hideFindings : copy.showFindings;
         toggleBtn.toggleAttribute('hidden', !refer);
       }
+      if (!refer) {
+        if (chip) chip.textContent = 'OK';
+        if (statusLabel) statusLabel.textContent = copy.qualityOk;
+        if (title) title.textContent = copy.healthyTitle;
+        if (body) body.textContent = copy.healthyBody;
+        if (findingLabel) findingLabel.textContent = copy.healthy;
+        if (next) next.textContent = copy.nextHealthy;
+        if (footerCount) footerCount.textContent = copy.healthy;
+        if (footerHint) footerHint.textContent = copy.disclaimer;
+      } else {
+        if (footerCount) footerCount.textContent = copy.findingsCount;
+        if (footerHint) footerHint.textContent = copy.selectHint;
+        selectFinding(active);
+      }
     };
 
     sampleBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         sample = btn.getAttribute('data-sample') || 'healthy';
+        if (sample === 'referable') active = 0;
         apply();
       });
     });
@@ -176,16 +258,24 @@ const referSrc = asset('/brand/fundus-referable.jpg');
       showFindings = !showFindings;
       apply();
     });
-    root.querySelectorAll('.findingDot, [class*="findingDot"]').forEach((el) => {
-      el.addEventListener('click', () => {
-        const kind = el.getAttribute('data-kind');
-        if (!findingLabel) return;
-        if (kind === 'exudate') findingLabel.textContent = copy.exudate;
-        else if (kind === 'disc') findingLabel.textContent = copy.disc;
-        else if (kind === 'macula') findingLabel.textContent = copy.macula;
-        else findingLabel.textContent = copy.microaneurysm;
+    markers.forEach((el) => {
+      const activate = () => {
+        const idx = Number(el.getAttribute('data-index') || 0);
+        selectFinding(idx);
+      };
+      el.addEventListener('click', activate);
+      el.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          activate();
+        }
+      });
+    });
+    findingBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectFinding(Number(btn.getAttribute('data-index') || 0));
       });
     });
     apply();
-  }
+  });
 </script>
